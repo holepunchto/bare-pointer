@@ -5,7 +5,12 @@ const { Activity, FrameGroup, Toggle } = require('bare-ndk')
 // is inside it.
 let content = null
 
-// Android lays views out in pixels, which a dispatched point is rounded to.
+// Views are laid out in pixels, but the pointer takes dp.
+const { density } = Activity.resources.displayMetrics
+
+const px = (value) => Math.round(value * density)
+
+// A dispatched point is rounded to pixels.
 exports.tolerance = 1
 
 exports.mount = async function mount(t) {
@@ -18,7 +23,7 @@ exports.mount = async function mount(t) {
   const root = new FrameGroup()
 
   content.addView(root)
-  content.setFrame(root, 0, 0, 400, 300)
+  content.setFrame(root, 0, 0, px(400), px(300))
 
   t.teardown(() => content.removeView(root))
 
@@ -31,12 +36,12 @@ exports.box = async function box(root, x, y, width, height) {
   const box = new FrameGroup()
   const events = []
 
-  box.on('down', (x, y) => events.push(['down', x, y]))
-  box.on('move', (x, y) => events.push(['move', x, y]))
-  box.on('up', (x, y) => events.push(['up', x, y]))
+  box.on('down', (x, y) => events.push(['down', x / density, y / density]))
+  box.on('move', (x, y) => events.push(['move', x / density, y / density]))
+  box.on('up', (x, y) => events.push(['up', x / density, y / density]))
 
   root.addView(box)
-  root.setFrame(box, x, y, width, height)
+  root.setFrame(box, px(x), px(y), px(width), px(height))
 
   await afterAnimationFrame()
 
