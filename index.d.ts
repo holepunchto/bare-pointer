@@ -4,7 +4,10 @@
  */
 type View = unknown
 
-/** One simulated pointer, which is a mouse on desktop platforms and a finger on mobile ones. */
+/**
+ * One simulated pointer, which is a mouse on desktop platforms and a finger on mobile ones. Points
+ * are in the units that layouts use on the platform, such as dp rather than pixels on Android.
+ */
 declare class Pointer {
   constructor()
 
