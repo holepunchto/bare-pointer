@@ -47,7 +47,7 @@
   },
   "homepage": "https://github.com/holepunchto/bare-pointer#readme",
   "dependencies": {
-    "bare-animation-frame": "^0.2.0",
+    "bare-animation-frame": "^0.1.3",
     "bare-app-kit": "^0.4.0",
     "bare-foundation": "^0.1.1",
     "bare-ndk": "^0.4.0",
