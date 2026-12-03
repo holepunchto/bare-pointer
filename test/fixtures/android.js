@@ -1,12 +1,12 @@
 const { afterAnimationFrame } = require('bare-animation-frame')
-const { Activity, FrameGroup, Toggle } = require('bare-ndk')
+const { Activity, FrameGroup, Switch, View } = require('bare-ndk')
 
 // The activity has one content view, so the tests share a root and swap what
 // is inside it.
 let content = null
 
 // Views are laid out in pixels, but the pointer takes dp.
-const { density } = Activity.resources.displayMetrics
+const { density } = Activity.getResources().getDisplayMetrics()
 
 const px = (value) => Math.round(value * density)
 
@@ -17,7 +17,7 @@ exports.mount = async function mount(t) {
   if (content === null) {
     content = new FrameGroup()
 
-    Activity.contentView(content)
+    Activity.setContentView(content)
   }
 
   const root = new FrameGroup()
@@ -49,15 +49,17 @@ exports.box = async function box(root, x, y, width, height) {
 }
 
 exports.toggle = async function toggle(root) {
-  const toggle = new Toggle()
+  const toggle = new Switch()
   const changes = []
 
-  toggle.on('checked', () => changes.push(toggle.checked))
+  toggle.on('checkedChanged', (checked) => changes.push(checked))
 
-  const { width, height } = toggle.naturalSize
+  const spec = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+
+  toggle.measure(spec, spec)
 
   root.addView(toggle)
-  root.setFrame(toggle, 0, 0, width, height)
+  root.setFrame(toggle, 0, 0, toggle.getMeasuredWidth(), toggle.getMeasuredHeight())
 
   await afterAnimationFrame()
 
