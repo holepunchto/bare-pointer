@@ -34,6 +34,8 @@ pointer.destroy()
 
 Points are in the coordinates of the view, in the units that layouts use on each platform: points on macOS and iOS, logical pixels on Linux, dp on Android, and effective pixels on Windows. On Android they are converted to the pixels that views are laid out in.
 
+A node of <https://github.com/holepunchto/bare-native> can be pressed as it is, in place of the view it wraps. Any object that holds a view under `Symbol.for('bare.native.view')` is read the same way.
+
 On Linux the input goes through the system, so the window of the view has to be the one on top at the point. On Windows it does too, and a window covered at the point is brought to the foreground first. On macOS, a control tracks the mouse until it is released, so press one with `tap()` rather than `down()`.
 
 On macOS, a window that can become key only takes a press while its application is active, and an application launched in the background cannot make itself active while another one is in front. Launch it in the foreground, as `bare-native-test` does.
