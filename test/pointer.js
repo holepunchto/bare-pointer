@@ -75,6 +75,30 @@ test('drags within a view', async (t) => {
   near(t, events.slice(-1), [['up', 30, 40]], 'released there')
 })
 
+test('presses the view a node wraps', async (t) => {
+  const { root, pointer } = await setup(t)
+  const { view, events } = await fixture.box(root, 40, 30, 100, 80)
+
+  const node = { [Symbol.for('bare.native.view')]: view }
+
+  await pointer.tap(node)
+
+  near(t, events.splice(0), [
+    ['down', 50, 40],
+    ['up', 50, 40]
+  ])
+
+  await pointer.down(node, 10, 20)
+  await pointer.move(node, 30, 40)
+  await pointer.up()
+
+  near(t, events.slice(0, 1), [['down', 10, 20]], 'and drags it')
+  near(t, events.slice(-2), [
+    ['move', 30, 40],
+    ['up', 30, 40]
+  ])
+})
+
 test('presses the topmost view', async (t) => {
   const { root, pointer } = await setup(t)
   const below = await fixture.box(root, 40, 30, 100, 80)

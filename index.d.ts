@@ -1,6 +1,7 @@
 /**
  * A view of the platform toolkit: an `NSView`, `UIView`, `GtkWidget`, `android.view.View` or
- * `UIElement`, as wrapped by its Bare binding.
+ * `UIElement`, as wrapped by its Bare binding. A `bare-native` node can be given in its place, for
+ * the view it wraps.
  */
 type View = unknown
 

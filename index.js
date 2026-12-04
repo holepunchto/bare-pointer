@@ -1,6 +1,9 @@
 const AnimationFrameProvider = require('bare-animation-frame')
 const Backend = require('#backend')
 
+// Set by `bare-native` on its nodes, to the view of the platform they wrap.
+const native = Symbol.for('bare.native.view')
+
 module.exports = class Pointer {
   constructor() {
     this._backend = new Backend()
@@ -12,6 +15,8 @@ module.exports = class Pointer {
   }
 
   async down(view, x, y) {
+    view = unwrap(view)
+
     if (this._view !== null) throw new Error('Pointer is already down')
 
     const point = this._point(view, x, y)
@@ -25,6 +30,8 @@ module.exports = class Pointer {
   }
 
   async move(view, x, y) {
+    view = unwrap(view)
+
     if (this._view === null) throw new Error('Pointer is not down')
 
     this._backend.move(view, ...this._point(view, x, y))
@@ -44,6 +51,8 @@ module.exports = class Pointer {
   }
 
   async tap(view, x, y) {
+    view = unwrap(view)
+
     if (this._view !== null) throw new Error('Pointer is already down')
 
     const point = this._point(view, x, y)
@@ -132,4 +141,8 @@ module.exports = class Pointer {
 
     return [x === undefined ? width / 2 : x, y === undefined ? height / 2 : y]
   }
+}
+
+function unwrap(view) {
+  return typeof view === 'object' && view !== null && native in view ? view[native] : view
 }
