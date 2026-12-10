@@ -1,5 +1,5 @@
 const { afterAnimationFrame } = require('bare-animation-frame')
-const { Scene, Switch, View, ViewController, Window } = require('bare-ui-kit')
+const { Application, Switch, View, ViewController, Window } = require('bare-ui-kit')
 
 let controller = null
 
@@ -7,7 +7,7 @@ exports.tolerance = 0
 
 exports.mount = async function mount(t) {
   if (controller === null) {
-    const window = new Window({ scene: Scene.connected[0] })
+    const window = new Window(Application.sharedApplication.connectedScenes[0])
 
     controller = new ViewController()
 
@@ -15,7 +15,7 @@ exports.mount = async function mount(t) {
     window.makeKeyAndVisible()
   }
 
-  const root = new View({ width: 400, height: 300 })
+  const root = new View(0, 0, 400, 300)
 
   controller.view.addSubview(root)
 
@@ -27,12 +27,20 @@ exports.mount = async function mount(t) {
 }
 
 exports.box = async function box(root, x, y, width, height) {
-  const box = new View({ x, y, width, height })
+  const box = new View(x, y, width, height)
   const events = []
 
-  box.on('touchesBegan', ({ x, y }) => events.push(['down', x, y]))
-  box.on('touchesMoved', ({ x, y }) => events.push(['move', x, y]))
-  box.on('touchesEnded', ({ x, y }) => events.push(['up', x, y]))
+  for (const [name, type] of [
+    ['touchesBegan', 'down'],
+    ['touchesMoved', 'move'],
+    ['touchesEnded', 'up']
+  ]) {
+    box.on(name, (touches) => {
+      const { x, y } = touches[0].locationInView(box)
+
+      events.push([type, x, y])
+    })
+  }
 
   root.addSubview(box)
 
@@ -46,7 +54,7 @@ exports.toggle = async function toggle(root) {
   const changes = []
 
   toggle.sizeToFit()
-  toggle.on('valueChanged', () => changes.push(toggle.isOn))
+  toggle.on('change', () => changes.push(toggle.isOn))
 
   root.addSubview(toggle)
 
