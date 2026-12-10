@@ -2,6 +2,7 @@ const { afterAnimationFrame } = require('bare-animation-frame')
 const { Canvas, SolidColorBrush, ToggleSwitch, Window } = require('bare-win-ui')
 
 let window = null
+let sized = false
 
 // Input lands on whole physical pixels, which a DIP is not always a whole
 // number of.
@@ -10,7 +11,6 @@ exports.tolerance = 1
 exports.mount = async function mount(t) {
   if (window === null) {
     window = new Window()
-    window.resizeClient(400, 300)
     window.activate()
   }
 
@@ -24,6 +24,12 @@ exports.mount = async function mount(t) {
 
   await afterAnimationFrame()
 
+  if (!sized) {
+    await resizeClient(window, root, 400, 300)
+
+    sized = true
+  }
+
   return root
 }
 
@@ -32,7 +38,6 @@ exports.popup = async function popup(t) {
   const window = new Window()
   const root = new Canvas()
 
-  window.resizeClient(400, 300)
   window.content = root
   window.activate()
 
@@ -49,7 +54,19 @@ exports.popup = async function popup(t) {
 
   await afterAnimationFrame()
 
+  await resizeClient(window, root, 400, 300)
+
   return { root, hide }
+}
+
+// The size of a window is in physical pixels, and the scale is only known once
+// there is content.
+async function resizeClient(window, root, width, height) {
+  const scale = root.xamlRoot.rasterizationScale
+
+  window.appWindow.resizeClient(Math.round(width * scale), Math.round(height * scale))
+
+  await afterAnimationFrame()
 }
 
 // A panel without a background is not hit tested.
@@ -57,24 +74,30 @@ exports.box = async function box(root, x, y, width, height, onup) {
   const box = new Canvas()
   const events = []
 
-  box.background = new SolidColorBrush({ color: { a: 255, r: 200, g: 200, b: 200 } })
+  box.background = new SolidColorBrush({ a: 255, r: 200, g: 200, b: 200 })
   box.width = width
   box.height = height
 
   // Handled, as by an element that responds to a press. One nobody handled
   // can leave windows opened later without pointer input.
-  box.on('pointerPressed', (event) => {
-    events.push(['down', event.x, event.y])
+  const point = (args) => {
+    const { x, y } = args.getCurrentPoint(box).position
 
-    event.handled = true
-  })
-  box.on('pointerMoved', ({ x, y, isInContact }) => {
-    if (isInContact) events.push(['move', x, y])
-  })
-  box.on('pointerReleased', (event) => {
-    events.push(['up', event.x, event.y])
+    return [x, y]
+  }
 
-    event.handled = true
+  box.on('pointerPressed', (args) => {
+    events.push(['down', ...point(args)])
+
+    args.handled = true
+  })
+  box.on('pointerMoved', (args) => {
+    if (args.pointer.isInContact) events.push(['move', ...point(args)])
+  })
+  box.on('pointerReleased', (args) => {
+    events.push(['up', ...point(args)])
+
+    args.handled = true
 
     if (onup) onup()
   })

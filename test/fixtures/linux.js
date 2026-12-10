@@ -1,5 +1,5 @@
 const AnimationFrameProvider = require('bare-animation-frame')
-const { FrameFixed, Switch, Window } = require('bare-gtk')
+const { FrameFixed, Orientation, Switch, Window } = require('bare-gtk')
 const GestureDrag = require('bare-gtk/gesture-drag')
 
 // A window cannot be closed, so the tests share one and swap its child.
@@ -12,7 +12,8 @@ exports.tolerance = 0.001
 exports.mount = async function mount(t) {
   if (window === null) {
     window = new Window()
-    window.defaultSize = [400, 300]
+    window.defaultWidth = 400
+    window.defaultHeight = 300
     window.visible = true
 
     frames = new AnimationFrameProvider(window)
@@ -35,7 +36,8 @@ exports.popup = async function popup(t) {
   const window = new Window()
   const root = new FrameFixed()
 
-  window.defaultSize = [400, 300]
+  window.defaultWidth = 400
+  window.defaultHeight = 300
   window.child = root
   window.visible = true
 
@@ -51,7 +53,7 @@ exports.popup = async function popup(t) {
 }
 
 function place(root, child, frame) {
-  child.insertBefore(root)
+  child.insertBefore(root, null)
 
   root.layoutManager.getLayoutChild(child).frame = frame
 }
@@ -81,7 +83,7 @@ exports.box = async function box(root, x, y, width, height, onup) {
 
   box.addController(drag)
 
-  place(root, box, [x, y, width, height])
+  place(root, box, { x, y, width, height })
 
   await frames.afterAnimationFrame()
 
@@ -92,12 +94,12 @@ exports.toggle = async function toggle(root) {
   const toggle = new Switch()
   const changes = []
 
-  toggle.on('active', () => changes.push(toggle.active))
+  toggle.on('notify::active', () => changes.push(toggle.active))
 
-  const [, width] = toggle.measure(0, -1)
-  const [, height] = toggle.measure(1, -1)
+  const { natural: width } = toggle.measure(Orientation.HORIZONTAL, -1)
+  const { natural: height } = toggle.measure(Orientation.VERTICAL, -1)
 
-  place(root, toggle, [0, 0, width, height])
+  place(root, toggle, { x: 0, y: 0, width, height })
 
   await frames.afterAnimationFrame()
 

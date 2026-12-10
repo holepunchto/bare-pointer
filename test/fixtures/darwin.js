@@ -3,12 +3,18 @@ const { Control, Switch, View, Window } = require('bare-app-kit')
 
 // Flipped, so that frames and points are from the top left as on the other
 // platforms.
-function view(frame) {
-  const view = new View(frame)
+class FlippedView extends View {
+  get flipped() {
+    return true
+  }
+}
 
-  view.flipped = true
+function view(x, y, width, height) {
+  return new FlippedView(x, y, width, height)
+}
 
-  return view
+function open(styleMask) {
+  return new Window(0, 0, 400, 300, styleMask, Window.BackingStoreType.Buffered, false)
 }
 
 let window = null
@@ -17,16 +23,16 @@ exports.tolerance = 0
 
 exports.mount = async function mount(t) {
   if (window === null) {
-    window = new Window({ width: 400, height: 300 })
+    window = open(0)
     window.makeKeyAndOrderFront()
   }
 
-  const root = view({ width: 400, height: 300 })
+  const root = view(0, 0, 400, 300)
 
   window.contentView = root
 
   t.teardown(() => {
-    window.contentView = view({ width: 400, height: 300 })
+    window.contentView = view(0, 0, 400, 300)
   })
 
   await afterAnimationFrame()
@@ -36,8 +42,8 @@ exports.mount = async function mount(t) {
 
 // Titled, so that it can become key as the windows of an application can.
 exports.popup = async function popup(t) {
-  const window = new Window({ width: 400, height: 300, styleMask: Window.STYLE_MASK.TITLED })
-  const root = view({ width: 400, height: 300 })
+  const window = open(Window.StyleMask.Titled)
+  const root = view(0, 0, 400, 300)
 
   window.contentView = root
   window.makeKeyAndOrderFront()
@@ -50,13 +56,13 @@ exports.popup = async function popup(t) {
 }
 
 exports.box = async function box(root, x, y, width, height, onup) {
-  const box = view({ x, y, width, height })
+  const box = view(x, y, width, height)
   const events = []
 
-  box.on('mouseDown', ({ x, y }) => events.push(['down', x, y]))
-  box.on('mouseDragged', ({ x, y }) => events.push(['move', x, y]))
-  box.on('mouseUp', ({ x, y }) => {
-    events.push(['up', x, y])
+  box.on('mouseDown', (event) => events.push(['down', ...at(box, event)]))
+  box.on('mouseDragged', (event) => events.push(['move', ...at(box, event)]))
+  box.on('mouseUp', (event) => {
+    events.push(['up', ...at(box, event)])
 
     if (onup) onup()
   })
@@ -73,11 +79,18 @@ exports.toggle = async function toggle(root) {
   const changes = []
 
   toggle.sizeToFit()
-  toggle.on('change', () => changes.push(toggle.state === Control.STATE_VALUE.ON))
+  toggle.on('change', () => changes.push(toggle.state === Control.StateValue.On))
 
   root.addSubview(toggle)
 
   await afterAnimationFrame()
 
   return { view: toggle, changes }
+}
+
+function at(view, event) {
+  const { x, y } = event.locationInWindow
+  const point = view.convertPointFromView(x, y, null)
+
+  return [point.x, point.y]
 }
