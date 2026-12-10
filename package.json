@@ -59,7 +59,7 @@
   },
   "devDependencies": {
     "bare-gtk": "^0.6.0",
-    "bare-native-test": "^0.2.3",
+    "bare-native-test": "^0.3.0",
     "bare-tap": "^1.1.0",
     "bare-ui-kit": "^0.5.0",
     "lunte": "^1.8.0",
