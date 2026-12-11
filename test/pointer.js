@@ -194,3 +194,19 @@ test('is not held up by a press that hides its window', windows, async (t) => {
     ['down', 'up']
   )
 })
+
+// Windows drops input to a window it has just shown until the system compositor
+// routes input to its content.
+const shown = { skip: fixture.shown === undefined }
+
+test('presses a view in a window that was just shown', shown, async (t) => {
+  const { pointer } = await setup(t)
+  const { view, events } = fixture.shown(t)
+
+  await pointer.tap(view)
+
+  t.deepStrictEqual(
+    events.map(([name]) => name),
+    ['down', 'up']
+  )
+})

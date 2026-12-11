@@ -19,6 +19,8 @@ module.exports = class Pointer {
 
     if (this._view !== null) throw new Error('Pointer is already down')
 
+    await this._ready(view)
+
     const point = this._point(view, x, y)
 
     await this._reach(view, point)
@@ -55,6 +57,8 @@ module.exports = class Pointer {
 
     if (this._view !== null) throw new Error('Pointer is already down')
 
+    await this._ready(view)
+
     const point = this._point(view, x, y)
 
     await this._reach(view, point)
@@ -89,6 +93,10 @@ module.exports = class Pointer {
     this._backend.destroy()
   }
 
+  async _ready(view) {
+    if (this._backend.ready !== undefined) await this._backend.ready(view)
+  }
+
   async _reach(view, point) {
     if (this._backend.covered !== undefined) {
       for (let frames = 0; this._backend.covered(view, ...point); frames++) {
@@ -102,6 +110,18 @@ module.exports = class Pointer {
       this._backend.hover(view, ...point)
 
       await this._frame(view)
+
+      // A backend that can tell whether the platform took the move sends it
+      // again until it has, as a press before then would be lost.
+      if (this._backend.hovered !== undefined) {
+        for (let frames = 0; !this._backend.hovered(view); frames++) {
+          if (frames === 60) throw new Error('The view does not take input')
+
+          this._backend.hover(view, ...point)
+
+          await this._frame(view)
+        }
+      }
     }
   }
 
