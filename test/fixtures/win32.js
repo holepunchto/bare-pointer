@@ -69,8 +69,30 @@ async function resizeClient(window, root, width, height) {
   await afterAnimationFrame()
 }
 
-// A panel without a background is not hit tested.
+// A window shown with a view already in it, with nothing awaited after.
+exports.shown = function shown(t) {
+  const window = new Window()
+  const root = new Canvas()
+  const box = place(root, 40, 30, 100, 80)
+
+  window.content = root
+  window.activate()
+
+  t.teardown(() => window.close())
+
+  return box
+}
+
 exports.box = async function box(root, x, y, width, height, onup) {
+  const box = place(root, x, y, width, height, onup)
+
+  await afterAnimationFrame()
+
+  return box
+}
+
+// A panel without a background is not hit tested.
+function place(root, x, y, width, height, onup) {
   const box = new Canvas()
   const events = []
 
@@ -106,8 +128,6 @@ exports.box = async function box(root, x, y, width, height, onup) {
   Canvas.setTop(box, y)
 
   root.children.append(box)
-
-  await afterAnimationFrame()
 
   return { view: box, events }
 }
