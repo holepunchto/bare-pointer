@@ -51,7 +51,7 @@
     "bare-app-kit": "^0.5.0",
     "bare-foundation": "^0.2.0",
     "bare-ndk": "^0.4.0",
-    "bare-ui-kit-touch": "^0.1.0",
+    "bare-ui-kit-touch": "^0.2.0",
     "bare-user32": "^0.1.1",
     "bare-win-ui": "^0.5.0",
     "bare-x11": "^0.1.1",
