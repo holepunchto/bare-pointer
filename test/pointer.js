@@ -122,6 +122,15 @@ test('toggles a switch', async (t) => {
   t.deepStrictEqual(changes, [true])
 })
 
+test('tapping a text box focuses it', { skip: fixture.textBox === undefined }, async (t) => {
+  const { root, pointer } = await setup(t)
+  const { view, events } = await fixture.textBox(root)
+
+  await pointer.tap(view)
+
+  t.deepStrictEqual(events, ['focus'])
+})
+
 test('is down only once at a time', async (t) => {
   const { root, pointer } = await setup(t)
   const { view } = await fixture.box(root, 40, 30, 100, 80)

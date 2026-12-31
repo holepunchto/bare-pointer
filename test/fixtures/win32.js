@@ -1,5 +1,12 @@
 const { afterAnimationFrame } = require('bare-animation-frame')
-const { Canvas, SolidColorBrush, ToggleSwitch, Window } = require('bare-win-ui')
+const {
+  Canvas,
+  FocusState,
+  SolidColorBrush,
+  TextBox,
+  ToggleSwitch,
+  Window
+} = require('bare-win-ui')
 
 let window = null
 let sized = false
@@ -144,4 +151,23 @@ exports.toggle = async function toggle(root) {
 
   // Only the switch at the left takes a tap, and the label beside it does not.
   return { view: toggle, changes, x: 20, y: toggle.actualHeight / 2 }
+}
+
+exports.textBox = async function textBox(root) {
+  const other = new TextBox()
+  const view = new TextBox()
+  const events = []
+
+  view.width = 200
+  Canvas.setTop(view, 60)
+
+  root.children.append(other)
+  root.children.append(view)
+
+  await afterAnimationFrame()
+
+  other.focus(FocusState.Programmatic)
+  view.on('gotFocus', () => events.push('focus'))
+
+  return { view, events }
 }
